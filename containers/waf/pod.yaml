@@ -36,6 +36,10 @@ spec:
           value: Europe/Oslo
         - name: DNS_RESOLVERS
           value: 192.168.1.1
+        # Required with `--network pasta`: pasta passes IPv6 clients through as IPv6, and
+        # BunkerWeb only listens on IPv4 unless this is set (connections get reset).
+        - name: USE_IPV6
+          value: "yes"
       volumeMounts:
         - name: bw-data
           mountPath: /data

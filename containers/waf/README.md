@@ -20,8 +20,20 @@ podman kube play --replace pvc.yaml
 
 ```bash
 cd /Users/atle/dev/nix/containers/waf
-podman kube play --replace pod.yaml
+podman kube play --replace --network pasta pod.yaml
 ```
+
+`--network pasta` is required. Without it, rootless `kube play` puts the pod on the
+`podman-default-kube-network` bridge, and its port forwarder (rootlessport) replaces every
+client's address with the pod's own IP (10.89.1.x). BunkerWeb then sees all visitors as one
+IP: bad-behavior bans, rate limits and country rules hit everyone at once, and the
+X-Forwarded-For it sends upstream carries 10.89.1.x instead of the real client. pasta keeps
+the client's source address. It also passes IPv6 clients through as IPv6, which is why
+[pod.yaml](pod.yaml) sets `USE_IPV6=yes`: without it BunkerWeb only listens on IPv4 and every
+IPv6 connection is reset.
+
+Keep `USE_REAL_IP=no` in BunkerWeb: nothing sits in front of it, so trusting
+X-Forwarded-For would let clients spoof their IP.
 
 3. Check logs:
 
